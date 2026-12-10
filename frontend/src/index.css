@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 1. Custom Airbnb Theme Tokens (Tailwind v4 syntax) */
+@theme {
+  --color-brand: #ff385c;
+  --color-brand-hover: #e00b41;
+  --color-brand-light: rgba(255, 56, 92, 0.1);
+  
+  --color-dark-bg: #121212;
+  --color-dark-card: #1e1e1e;
+  --color-dark-border: #2e2e2e;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-floating: 0 6px 20px rgba(0, 0, 0, 0.15);
+  
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 2. Base Resets & Dark Mode Defaults */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-white text-neutral-900 dark:bg-[#121212] dark:text-neutral-100 text-sm leading-relaxed transition-colors duration-200;
+  }
+}
+
+/* 3. Reusable Airbnb Component Classes */
+@layer components {
+  /* Main page wrapper */
+  .container-airbnb {
+    @apply max-w-[1360px] mx-auto px-4 sm:px-6 md:px-10 xl:px-16;
+  }
+
+  /* Sticky Glassmorphism Navbar */
+  .glass-nav {
+    @apply sticky top-0 z-50 bg-white/85 dark:bg-[#121212]/85 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 transition-colors;
+  }
+
+  /* Floating Pill SearchBar */
+  .search-pill {
+    @apply flex items-center justify-between bg-white dark:bg-[#1e1e1e] border border-neutral-300 dark:border-neutral-700 rounded-full py-2 pl-6 pr-2 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer;
+  }
+
+  /* Primary Rausch Coral Button */
+  .btn-primary {
+    @apply bg-gradient-to-r from-[#FF385C] to-[#E61E4D] hover:from-[#E00B41] hover:to-[#D70466] text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 active:scale-[0.98] shadow-sm;
+  }
+
+  /* Property Card Image Wrapper */
+  .card-image-wrapper {
+    @apply relative aspect-[20/19] w-full overflow-hidden rounded-2xl bg-neutral-200 dark:bg-neutral-800;
+  }
+}
+
+/* 4. Custom Utilities (Hide scrollbar on FilterPanel) */
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
