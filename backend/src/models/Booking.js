@@ -11,9 +11,20 @@ const bookingSchema = new mongoose.Schema(
     grandTotal: { type: Number, required: true },
     status: {
       type: String,
-      enum: ["Confirmed", "Cancelled"],
+      enum: ["Confirmed", "Cancelled", "Completed"],
       default: "Confirmed",
     },
+    paymentStatus: {
+      type: String,
+      enum: ["Unpaid", "Pending", "Paid", "Refunded"],
+      default: "Pending",
+    },
+    paymentMethod: {
+      type: String,
+      enum: ["PayAtProperty", "DemoReservation", "OnlineGateway"],
+      default: "PayAtProperty",
+    },
+    cancelledAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

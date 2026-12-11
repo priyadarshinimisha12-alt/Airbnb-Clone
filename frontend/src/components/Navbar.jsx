@@ -1,18 +1,14 @@
 // src/components/Navbar.jsx
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Menu } from "lucide-react";
 import SearchBar from "./SearchBar";
+import ThemeToggleButton from "./ThemeToggleButton";
 import { useAuth } from "../context/AuthContext";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
   const { user, logout } = useAuth();
-
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-    document.documentElement.classList.toggle("dark");
-  };
 
   return (
     <header className="glass-nav">
@@ -35,42 +31,24 @@ const Navbar = () => {
         <SearchBar />
 
         {/* Right: Actions & User Dropdown */}
-        <div className="flex items-center gap-2 shrink-0 relative">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 relative">
           <Link
             to="/wishlist"
-            className="hidden lg:block text-sm font-medium px-4 py-2 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+            className="hidden lg:block text-sm font-medium px-4 py-2 rounded-full text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
           >
             Wishlist
           </Link>
 
-          {/* Theme Toggle Button */}
-          <button
-            onClick={toggleDarkMode}
-            className="p-2.5 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition text-neutral-600 dark:text-neutral-300"
-            title="Toggle theme"
-          >
-            {darkMode ? "☀️" : "🌙"}
-          </button>
+          <ThemeToggleButton />
 
           {/* Profile Pill Button */}
           <button
+            type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="flex items-center gap-2.5 border border-neutral-300 dark:border-neutral-700 rounded-full p-1.5 pl-3 hover:shadow-md transition bg-white dark:bg-[#1e1e1e]"
+            aria-label="Open account menu"
+            className="flex items-center gap-2.5 border border-neutral-300 dark:border-neutral-700 rounded-full p-1.5 pl-3 hover:shadow-md transition bg-white dark:bg-[#1e1e1e] text-neutral-700 dark:text-neutral-200 cursor-pointer"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              className="w-4 h-4"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-              />
-            </svg>
+            <Menu className="w-4 h-4" />
             <div className="w-7 h-7 rounded-full bg-[#FF385C] text-white flex items-center justify-center text-xs font-bold uppercase">
               {user ? user.name[0] : "U"}
             </div>
@@ -80,25 +58,34 @@ const Navbar = () => {
           {menuOpen && (
             <div
               onClick={() => setMenuOpen(false)}
-              className="absolute right-0 top-14 w-56 bg-white dark:bg-[#1e1e1e] border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-xl py-2 flex flex-col text-sm z-50"
+              className="absolute right-0 top-14 w-56 bg-white dark:bg-[#1e1e1e] border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 rounded-2xl shadow-xl py-2 flex flex-col text-sm z-50"
             >
               {user ? (
                 <>
                   <div className="px-4 py-2 border-b border-neutral-200 dark:border-neutral-800">
-                    <p className="font-semibold truncate">{user.name}</p>
-                    <p className="text-xs text-neutral-500 truncate">{user.email}</p>
+                    <p className="font-semibold text-neutral-900 dark:text-white truncate">{user.name}</p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">{user.email}</p>
                   </div>
-                  <Link
-                    to="/profile"
-                    className="px-4 py-2.5 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                  >
-                    Account
-                  </Link>
+                  {user.role === "host" ? (
+                    <Link
+                      to="/admin/dashboard"
+                      className="px-4 py-2.5 font-semibold text-[#FF385C] hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    >
+                      Admin Dashboard
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/profile"
+                      className="px-4 py-2.5 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    >
+                      Account
+                    </Link>
+                  )}
                 </>
               ) : (
                 <>
                   <Link
-                    to="/login"
+                    to="/user/login"
                     className="px-4 py-2.5 font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   >
                     Log in
@@ -128,7 +115,9 @@ const Navbar = () => {
                 <>
                   <hr className="my-1 border-neutral-200 dark:border-neutral-800" />
                   <button
-                    onClick={logout}
+                    onClick={() => {
+                      logout({ redirectTo: "/" });
+                    }}
                     className="w-full text-left px-4 py-2.5 text-red-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-semibold"
                   >
                     Log out

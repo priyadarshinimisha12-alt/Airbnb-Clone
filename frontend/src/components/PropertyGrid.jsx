@@ -5,8 +5,8 @@ const PropertyGrid = ({ listings }) => {
   if (!listings.length) {
     return (
       <div className="py-16 text-center">
-        <h3 className="text-lg font-semibold">No exact matches</h3>
-        <p className="text-neutral-500 mt-1">
+        <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">No exact matches</h3>
+        <p className="text-neutral-500 dark:text-neutral-400 mt-1">
           Try selecting a different category filter above.
         </p>
       </div>

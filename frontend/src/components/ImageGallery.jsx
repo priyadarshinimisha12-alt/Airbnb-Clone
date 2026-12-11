@@ -11,8 +11,13 @@ const EXTRA_IMAGES = [
 const ImageGallery = ({ mainImage, images = [], title }) => {
   const [selectedIndex, setSelectedIndex] = useState(null);
 
-  // Use custom images array if provided, otherwise combine mainImage with fallback gallery photos
-  const photos = images.length >= 5 ? images : [mainImage, ...EXTRA_IMAGES];
+  const uploaded = [mainImage, ...images].filter(
+    (url, index, arr) => Boolean(url) && arr.indexOf(url) === index
+  );
+  const photos =
+    uploaded.length >= 5
+      ? uploaded
+      : [...uploaded, ...EXTRA_IMAGES.slice(0, Math.max(0, 5 - uploaded.length))];
 
   const handleNext = (e) => {
     e.stopPropagation();

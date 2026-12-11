@@ -16,7 +16,22 @@ export const fetchCurrentUser = async () => {
   return data;
 };
 
+export const updateMyProfile = async (profileData) => {
+  const { data } = await api.patch("/auth/profile", profileData);
+  return data;
+};
+
+export const updateMyPassword = async (passwordData) => {
+  const { data } = await api.patch("/auth/password", passwordData);
+  return data;
+};
+
 export const toggleServerWishlist = async (listingId) => {
   const { data } = await api.post(`/auth/wishlist/${listingId}`);
+  return Array.isArray(data) ? data.map(normalizeListing) : [];
+};
+
+export const syncServerWishlist = async (listingIds) => {
+  const { data } = await api.post("/auth/wishlist/sync", { listingIds });
   return Array.isArray(data) ? data.map(normalizeListing) : [];
 };

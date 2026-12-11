@@ -1,4 +1,4 @@
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useWishlist } from "../context/WishlistContext";
 import { formatShortDate } from "../utils/dateUtils";
@@ -6,13 +6,12 @@ import { formatShortDate } from "../utils/dateUtils";
 const Profile = () => {
   const { user, logout } = useAuth();
   const { wishlist } = useWishlist();
-  const navigate = useNavigate();
 
   if (!user) {
     return (
       <div className="py-16 text-center">
         <h2 className="text-xl font-bold mb-2">You are not logged in</h2>
-        <Link to="/login" className="btn-primary inline-block mt-2">
+        <Link to="/user/login" className="btn-primary inline-block mt-2">
           Log in to view profile
         </Link>
       </div>
@@ -31,20 +30,20 @@ const Profile = () => {
             {user.name?.[0] || "U"}
           </div>
           <div>
-            <h1 className="text-2xl font-bold">{user.name}</h1>
-            <p className="text-neutral-500 text-sm">{user.email}</p>
-            <p className="text-xs text-neutral-400 mt-1">
+            <h1 className="text-2xl font-bold text-neutral-900 dark:text-white">{user.name}</h1>
+            <p className="text-neutral-500 dark:text-neutral-400 text-sm">{user.email}</p>
+            <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-1">
               Member since {joinedLabel} · {wishlist.length} saved stays
             </p>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={() => {
-            logout();
-            navigate("/");
+            logout({ redirectTo: "/" });
           }}
-          className="px-5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-sm font-semibold transition"
+          className="px-5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-sm font-semibold transition cursor-pointer"
         >
           Log out
         </button>

@@ -9,7 +9,10 @@ export const getListingReviews = async (req, res) => {
       return res.status(400).json({ message: "Invalid listing ID" });
     }
 
-    const reviews = await Review.find({ listing: listingId })
+    const reviews = await Review.find({
+      listing: listingId,
+      isHidden: { $ne: true },
+    })
       .populate("user", "name")
       .sort({ createdAt: -1 });
     res.json(reviews);
@@ -28,7 +31,7 @@ export const createReview = async (req, res) => {
     }
 
     const listing = await Listing.findById(listingId);
-    if (!listing) {
+    if (!listing || listing.isActive === false) {
       return res.status(404).json({ message: "Listing not found" });
     }
 
@@ -48,9 +51,14 @@ export const createReview = async (req, res) => {
       comment: comment.trim(),
     });
 
-    const allReviews = await Review.find({ listing: listingId });
+    const allReviews = await Review.find({
+      listing: listingId,
+      isHidden: { $ne: true },
+    });
     const avgRating =
-      allReviews.reduce((acc, item) => acc + item.rating, 0) / allReviews.length;
+      allReviews.length > 0
+        ? allReviews.reduce((acc, item) => acc + item.rating, 0) / allReviews.length
+        : 4.85;
 
     await Listing.findByIdAndUpdate(listingId, {
       rating: Number(avgRating.toFixed(2)),

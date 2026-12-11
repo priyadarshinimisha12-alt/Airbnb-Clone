@@ -5,11 +5,22 @@ import { formatShortDate } from "../utils/dateUtils";
 import { fetchMyBookings, cancelBooking } from "../services/bookingService";
 import Loader from "../components/Loader";
 
+const STATUS_STYLES = {
+  Confirmed: "text-emerald-600 dark:text-emerald-400",
+  Cancelled: "text-red-500 dark:text-red-400",
+  Completed: "text-blue-600 dark:text-blue-400",
+};
+
 const MyBookings = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState(null);
+
+  const loadBookings = async () => {
+    const data = await fetchMyBookings();
+    setBookings(data);
+  };
 
   useEffect(() => {
     let active = true;
@@ -33,10 +44,11 @@ const MyBookings = () => {
   }, []);
 
   const handleCancelBooking = async (bookingId) => {
+    setError("");
     setCancellingId(bookingId);
     try {
       await cancelBooking(bookingId);
-      setBookings((prev) => prev.filter((b) => (b.id || b._id) !== bookingId));
+      await loadBookings();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to cancel booking");
     } finally {
@@ -59,9 +71,9 @@ const MyBookings = () => {
       )}
 
       {bookings.length === 0 ? (
-        <div className="py-16 text-center border border-dashed border-neutral-300 dark:border-neutral-800 rounded-2xl">
-          <h2 className="text-lg font-semibold">No trips booked... yet!</h2>
-          <p className="text-neutral-500 text-sm mt-1 mb-6">
+        <div className="py-16 text-center border border-dashed border-neutral-300 dark:border-neutral-800 bg-white dark:bg-[#1e1e1e] rounded-2xl">
+          <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">No trips booked... yet!</h2>
+          <p className="text-neutral-500 dark:text-neutral-400 text-sm mt-1 mb-6">
             Time to dust off your bags and start planning your next adventure.
           </p>
           <Link to="/" className="btn-primary inline-block">
@@ -88,20 +100,29 @@ const MyBookings = () => {
                 <div className="flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                        ● {item.status} · #{bookingId.slice(-6).toUpperCase()}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`text-xs font-bold uppercase tracking-wider ${
+                            STATUS_STYLES[item.status] || "text-neutral-500"
+                          }`}
+                        >
+                          ● {item.status} · #{bookingId.slice(-6).toUpperCase()}
+                        </span>
+                        <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                          · Payment: {item.paymentStatus || "Pending"}
+                        </span>
+                      </div>
                       <span className="text-sm font-bold">
                         {formatPrice(item.grandTotal)}
                       </span>
                     </div>
                     <Link
                       to={`/property/${listing.id}`}
-                      className="text-lg font-bold hover:underline mt-1 block"
+                      className="text-lg font-bold text-neutral-900 dark:text-white hover:underline mt-1 block"
                     >
                       {listing.title}
                     </Link>
-                    <p className="text-sm text-neutral-500">{listing.location}</p>
+                    <p className="text-sm text-neutral-500 dark:text-neutral-400">{listing.location}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3 border-t border-neutral-200 dark:border-neutral-800 text-xs sm:text-sm">
@@ -110,15 +131,18 @@ const MyBookings = () => {
                       {formatShortDate(item.checkIn)} → {formatShortDate(item.checkOut)}{" "}
                       ({item.nights} nights · {item.guests} guests)
                     </div>
-                    <button
-                      onClick={() => handleCancelBooking(bookingId)}
-                      disabled={cancellingId === bookingId}
-                      className="text-red-500 hover:underline font-semibold disabled:opacity-50"
-                    >
-                      {cancellingId === bookingId
-                        ? "Cancelling..."
-                        : "Cancel reservation"}
-                    </button>
+                    {item.status === "Confirmed" && (
+                      <button
+                        type="button"
+                        onClick={() => handleCancelBooking(bookingId)}
+                        disabled={cancellingId === bookingId}
+                        className="text-red-500 hover:underline font-semibold disabled:opacity-50 cursor-pointer"
+                      >
+                        {cancellingId === bookingId
+                          ? "Cancelling..."
+                          : "Cancel reservation"}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

@@ -1,12 +1,13 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { useAuth } from "./AuthContext";
-import { toggleServerWishlist } from "../services/authService";
+import { syncServerWishlist, toggleServerWishlist } from "../services/authService";
 import { normalizeListing } from "../services/listingService";
 
 const WishlistContext = createContext();
 
 export const WishlistProvider = ({ children }) => {
   const { user, setUser, isAuthenticated } = useAuth();
+  const syncInFlightRef = useRef(false);
 
   const [guestWishlist, setGuestWishlist] = useState(() => {
     try {
@@ -21,8 +22,42 @@ export const WishlistProvider = ({ children }) => {
     localStorage.setItem("airbnb_wishlist", JSON.stringify(guestWishlist));
   }, [guestWishlist]);
 
+  // Merge any guest-saved wishlist items into the authenticated user's server wishlist on login/signup.
+  useEffect(() => {
+    if (!isAuthenticated || guestWishlist.length === 0 || syncInFlightRef.current) {
+      return;
+    }
+
+    const idsToSync = guestWishlist
+      .map((item) => item?.id || item?._id)
+      .filter(Boolean);
+
+    if (idsToSync.length === 0) {
+      setGuestWishlist([]);
+      return;
+    }
+
+    syncInFlightRef.current = true;
+    syncServerWishlist(idsToSync)
+      .then((mergedWishlist) => {
+        setUser((prev) =>
+          prev ? { ...prev, wishlist: mergedWishlist } : prev
+        );
+        setGuestWishlist([]);
+        localStorage.removeItem("airbnb_wishlist");
+      })
+      .catch((err) => {
+        console.error("Failed to sync guest wishlist after login:", err);
+      })
+      .finally(() => {
+        syncInFlightRef.current = false;
+      });
+  }, [isAuthenticated, guestWishlist, setUser]);
+
   const wishlist = isAuthenticated
-    ? (user?.wishlist || []).filter((item) => item && typeof item === "object").map(normalizeListing)
+    ? (user?.wishlist || [])
+        .filter((item) => item && typeof item === "object")
+        .map(normalizeListing)
     : guestWishlist;
 
   const toggleWishlist = async (property) => {
