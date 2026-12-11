@@ -3,11 +3,11 @@ import {
   getListingReviews,
   createReview,
 } from "../controllers/reviewController.js";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, authorizeRoles } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
 router.get("/:listingId", getListingReviews);
-router.post("/:listingId", protect, createReview);
+router.post("/:listingId", protect, authorizeRoles("customer"), createReview);
 
 export default router;

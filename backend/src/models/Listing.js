@@ -73,6 +73,7 @@ const listingSchema = new mongoose.Schema(
     ],
     isActive: { type: Boolean, default: true },
     host: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    bookingLockVersion: { type: Number, default: 0, select: false },
   },
   { timestamps: true }
 );

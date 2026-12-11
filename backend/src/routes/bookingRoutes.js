@@ -4,11 +4,11 @@ import {
   getMyBookings,
   cancelBooking,
 } from "../controllers/bookingController.js";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, authorizeRoles } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", protect, createBooking);
+router.post("/", protect, authorizeRoles("customer"), createBooking);
 router.get("/", protect, getMyBookings);
 router.delete("/:id", protect, cancelBooking);
 

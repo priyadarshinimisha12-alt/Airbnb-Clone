@@ -45,7 +45,7 @@ const WelcomePage = () => {
             Curated Stays &amp; Property Hosting
           </span>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-neutral-900 dark:text-white">
-            Welcome to Airbnb Clone
+            Welcome to Airbnb
           </h1>
           <p className="text-base sm:text-lg text-neutral-500 dark:text-neutral-400 max-w-2xl mx-auto">
             Choose how you would like to continue—explore and book unique
